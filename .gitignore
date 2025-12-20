@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+.eggs/
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Temp files
+*.temp
+*.tmp
+*.bak
+*.backup
+
+# Downloaded content (don't commit videos)
+downloads/
+series/
+movies/
+*.mp4
+*.mkv
+*.webm
+*.avi
+*.m4a
+*.mp3
+
+# Thumbnails
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Config with personal paths (use config.example.py)
+config.py
+
+# Firefox cookies/profile
+cookies.txt
+*.sqlite
