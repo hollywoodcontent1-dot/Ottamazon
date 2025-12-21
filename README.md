@@ -133,4 +133,4 @@ This tool is for personal use only. Please respect content creators and JioHotst
 
 ---
 
-Made with ❤️ for the JioHotstar community
+Made with ❤️ for the You
