@@ -1,136 +1,236 @@
-# 🎬 JioHotstar CLI Downloader
+# JioHotstar CLI Downloader
 
-A beautiful command-line tool to download TV series and movies from JioHotstar (Hotstar) with **maximum quality**, **proper naming**, and **embedded thumbnails**.
+A command-line tool to download TV series and movies from JioHotstar (Hotstar) with maximum quality, proper episode naming, and embedded thumbnails.
 
 ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
 
-## ✨ Features
+---
 
-- 📺 **Download entire series** - Season by season or all at once
-- 🎬 **Download movies** - Single video downloads supported
-- 📊 **Live progress bar** - See real-time download progress
-- 🏷️ **Smart naming** - Files named as `S01E01 Episode Title.mp4`
-- 🖼️ **Thumbnail embedding** - Cover art embedded into video files
-- 🧹 **Auto cleanup** - Removes temporary files after download
-- 🔐 **Uses your login** - Works with your existing Firefox cookies
+## Features
 
-## 📋 Prerequisites
+- Download entire series (all seasons or specific ones)
+- Download individual episodes or movies
+- Files named in standard format: `S01E01 Episode Title.mp4`
+- Embedded cover art thumbnails in video files
+- Live progress bar during downloads
+- Skips already-downloaded files automatically
+- Cleans up temporary files after completion
+- Authenticates using your existing browser cookies
 
-1. **Python 3.8+** - [Download Python](https://python.org)
-2. **Firefox browser** - With active JioHotstar login
-3. **ffmpeg** - For thumbnail embedding ([Download ffmpeg](https://ffmpeg.org/download.html))
+---
 
-## 🚀 Installation
+## Prerequisites
+
+You need three things installed before using this tool:
+
+| Requirement | Purpose | Install |
+|---|---|---|
+| **Python 3.8+** | Runs the script | [python.org](https://python.org) |
+| **ffmpeg** | Merges video+audio, embeds thumbnails | See [ffmpeg install](#installing-ffmpeg) below |
+| **Firefox** (or Chrome/Edge) | Provides login cookies for authentication | Already installed on most systems |
+
+> **Important:** You must be logged into JioHotstar in your browser before running the tool. The script reads your browser cookies to authenticate downloads.
+
+---
+
+## Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/jiohotstar-cli-downloader.git
-cd jiohotstar-cli-downloader
-
-# Install dependencies
+git clone https://github.com/mathinraj/jiohotstar-downloader.git
+cd jiohotstar-downloader
 pip install -r requirements.txt
 ```
 
-## 📖 Usage
+---
 
-### List all episodes in a series
-```bash
-python hotstar_dl.py "https://www.hotstar.com/in/shows/your-series/12345" --list
-```
+## Usage
 
 ### Download a specific season
+
 ```bash
 python hotstar_dl.py "https://www.hotstar.com/in/shows/your-series/12345" --season 1
 ```
 
-### Download specific episodes
+### Download specific episodes from a season
+
 ```bash
 python hotstar_dl.py "https://www.hotstar.com/in/shows/your-series/12345" --season 2 --episodes 1-10
 ```
 
 ### Download all seasons
+
 ```bash
 python hotstar_dl.py "https://www.hotstar.com/in/shows/your-series/12345" --all
 ```
 
+### Download a single episode (by its direct URL)
+
+```bash
+python hotstar_dl.py "https://www.hotstar.com/in/shows/your-series/12345/episode-name/67890"
+```
+
 ### Download a movie
+
 ```bash
 python hotstar_dl.py "https://www.hotstar.com/in/movies/your-movie/12345"
 ```
 
-### Custom output directory
+### List all episodes (no download)
+
+```bash
+python hotstar_dl.py "https://www.hotstar.com/in/shows/your-series/12345" --list
+```
+
+### Custom output folder
+
 ```bash
 python hotstar_dl.py "URL" --season 1 --output "D:\My Videos"
 ```
 
-## ⚙️ Options
+---
+
+## Options
 
 | Option | Short | Description |
 |--------|-------|-------------|
-| `--list` | `-l` | List all episodes without downloading |
-| `--season N` | `-s N` | Download specific season |
+| `--season N` | `-s N` | Download a specific season |
 | `--episodes RANGE` | `-e RANGE` | Episode range (e.g., `1-10` or `5`) |
 | `--all` | `-a` | Download all seasons |
-| `--output PATH` | `-o PATH` | Custom output directory |
-| `--debug` | `-d` | Enable debug output |
-
-## 📁 Output Structure
-
-```
-Downloads/
-└── Series Name/
-    ├── S01E01 Episode Title.mp4
-    ├── S01E02 Episode Title.mp4
-    └── ...
-```
-
-## 🔧 Configuration
-
-Edit `config.py` to customize:
-
-```python
-# Default output directory
-OUTPUT_DIR = "~/Downloads/Hotstar"
-
-# Video quality (best available by default)
-VIDEO_QUALITY = "bestvideo+bestaudio/best"
-
-# Enable/disable debug output
-DEBUG = False
-```
-
-## ❓ Troubleshooting
-
-### "Cookies not found" error
-Make sure you're logged into JioHotstar in Firefox and the browser is closed before running.
-
-### "WinError 32" on Windows
-This is a Windows file locking issue. The script automatically retries - if it persists, try:
-1. Close any video players
-2. Disable real-time antivirus scanning for the download folder
-
-### "ffmpeg not found"
-Install ffmpeg and add it to your system PATH:
-- **Windows**: Download from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/), extract, and add to PATH
-- **Linux**: `sudo apt install ffmpeg`
-- **macOS**: `brew install ffmpeg`
-
-## 📄 License
-
-MIT License - feel free to use and modify!
-
-## 🙏 Credits
-
-Built with:
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - The powerful video downloader
-- [ffmpeg](https://ffmpeg.org) - For thumbnail embedding
-
-## ⚠️ Disclaimer
-
-This tool is for personal use only. Please respect content creators and JioHotstar's terms of service. Only download content you have legitimate access to through your subscription.
+| `--list` | `-l` | List available episodes without downloading |
+| `--output PATH` | `-o PATH` | Set a custom output directory |
+| `--debug` | `-d` | Show detailed debug output |
 
 ---
 
-Made with ❤️ for the You
+## Output Structure
+
+Downloads are organized into folders by series name:
+
+```
+~/Downloads/Hotstar/
+└── Ayyanar Thunai/
+    ├── S01E01 Episode Title.mp4
+    ├── S01E02 Episode Title.mp4
+    ├── S01E03 Episode Title.mp4
+    └── ...
+```
+
+Movies are saved directly in the output folder:
+
+```
+~/Downloads/Hotstar/
+└── Movie Title.mp4
+```
+
+---
+
+## Configuration
+
+Open `hotstar_dl.py` and edit the config section at the top:
+
+```python
+# Default output directory
+OUTPUT_DIR = Path.home() / "Downloads" / "Hotstar"
+
+# Video quality (max quality by default)
+VIDEO_QUALITY = "bestvideo+bestaudio/best"
+
+# Browser for cookies: "firefox", "chrome", or "edge"
+BROWSER = "firefox"
+```
+
+If you use **Chrome** or **Edge** instead of Firefox, change the `BROWSER` value accordingly.
+
+---
+
+## Installing ffmpeg
+
+ffmpeg is required to merge video and audio streams and embed thumbnails. Without it, downloads will fail at the merge step.
+
+### Windows
+
+**Option A — winget (recommended):**
+```bash
+winget install ffmpeg
+```
+
+**Option B — manual:**
+1. Download from [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/) (get "essentials")
+2. Extract to `C:\ffmpeg`
+3. Add `C:\ffmpeg\bin` to your system PATH
+4. Restart your terminal
+
+### macOS
+
+```bash
+brew install ffmpeg
+```
+
+### Linux
+
+```bash
+sudo apt install ffmpeg        # Debian/Ubuntu
+sudo dnf install ffmpeg        # Fedora
+sudo pacman -S ffmpeg          # Arch
+```
+
+### Verify installation
+
+```bash
+ffmpeg -version
+```
+
+If this prints version info, you're good to go.
+
+---
+
+## Troubleshooting
+
+### "Cookies not found" or authentication error
+
+- Make sure you are logged into JioHotstar in your browser
+- Close the browser completely before running the script (some browsers lock the cookie file while open)
+- If using Chrome/Edge, update the `BROWSER` variable in the script
+
+### Download completes but says "Download failed"
+
+This usually means ffmpeg is not installed. The script downloads video and audio as separate streams, then uses ffmpeg to merge them. Without ffmpeg, the merge fails and you're left with two separate files.
+
+**Fix:** Install ffmpeg (see above), then re-run.
+
+### "WinError 32" on Windows
+
+Windows file locking issue. The script retries automatically, but if it persists:
+1. Close any video players that might have the file open
+2. Temporarily disable real-time antivirus scanning for the download folder
+
+### Slow downloads
+
+JioHotstar may throttle connections. The script uses retries — just let it run. You can also try running at off-peak hours.
+
+---
+
+## How It Works
+
+1. Reads your browser cookies to authenticate with JioHotstar
+2. Fetches metadata (episode list, season info, titles) via yt-dlp
+3. Downloads the best available video and audio streams separately
+4. Merges them into a single `.mp4` file using ffmpeg
+5. Embeds the episode thumbnail as cover art
+6. Cleans up temporary files
+
+---
+
+## License
+
+MIT — free to use and modify for personal use.
+
+## Disclaimer
+
+This tool is for personal use only. Respect content creators and JioHotstar's terms of service. Only download content you have legitimate access to through your subscription.
+
+---
+
+Built with [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org).

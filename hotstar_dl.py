@@ -76,6 +76,18 @@ def log(msg: str, level: str = "INFO"):
     c = colors.get(level, Color.RESET)
     print(f"{c}[{level}]{Color.RESET} {msg}")
 
+def check_ffmpeg() -> bool:
+    """Check if ffmpeg is available in PATH."""
+    try:
+        subprocess.run(
+            ["ffmpeg", "-version"],
+            capture_output=True, timeout=10
+        )
+        return True
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return False
+
+
 def print_banner():
     """Print app banner."""
     print(f"""
@@ -133,7 +145,7 @@ def run_ytdlp(args: List[str], show_progress: bool = True) -> bool:
 
 
 def find_video_file(output_dir: Path, base_name: str) -> Optional[Path]:
-    """Find downloaded video file (handles temp file renaming)."""
+    """Find downloaded video file (handles temp file renaming and unmerged streams)."""
     # Direct match
     mp4 = output_dir / f"{base_name}.mp4"
     if mp4.exists():
@@ -143,19 +155,91 @@ def find_video_file(output_dir: Path, base_name: str) -> Optional[Path]:
     time.sleep(5)
     
     # Search for variations
+    video_file = None
+    audio_file = None
+    
     for f in output_dir.iterdir():
-        if f.is_file() and base_name in f.name:
-            if f.suffix.lower() == '.mp4' and '.f' not in f.name.lower():
-                return f
-            # Handle temp files
-            if '.temp' in f.name.lower() and f.stat().st_size > 10_000_000:
-                target = output_dir / f"{base_name}.mp4"
-                for _ in range(30):
-                    try:
-                        f.rename(target)
-                        return target
-                    except:
-                        time.sleep(1)
+        if not f.is_file():
+            continue
+        if base_name not in f.name:
+            continue
+        
+        # Found the merged file
+        if f.suffix.lower() == '.mp4' and '.f' not in f.name.lower():
+            return f
+        
+        # Detect unmerged video stream (e.g., .f302.mp4, .f614.mp4)
+        if re.search(r'\.f\d+\.mp4$', f.name, re.IGNORECASE):
+            video_file = f
+        # Detect unmerged audio stream (e.g., .f140.m4a, .m4a)
+        elif f.suffix.lower() in ['.m4a', '.aac', '.opus', '.webm']:
+            audio_file = f
+        elif re.search(r'\.f\d+\.m4a$', f.name, re.IGNORECASE):
+            audio_file = f
+        
+        # Handle temp files
+        if '.temp' in f.name.lower() and f.stat().st_size > 10_000_000:
+            target = output_dir / f"{base_name}.mp4"
+            for _ in range(30):
+                try:
+                    f.rename(target)
+                    return target
+                except:
+                    time.sleep(1)
+    
+    # If we found unmerged streams, try to merge them manually
+    if video_file and audio_file:
+        log("Found unmerged video + audio streams, attempting manual merge...", "WARN")
+        merged = manual_merge(video_file, audio_file, output_dir / f"{base_name}.mp4")
+        if merged:
+            return merged
+    elif video_file and not audio_file:
+        # Video-only, just rename it
+        target = output_dir / f"{base_name}.mp4"
+        try:
+            video_file.rename(target)
+            return target
+        except:
+            return video_file
+    
+    return None
+
+
+def manual_merge(video: Path, audio: Path, output: Path) -> Optional[Path]:
+    """Manually merge video and audio streams using ffmpeg."""
+    if not check_ffmpeg():
+        log("ffmpeg not found! Cannot merge video + audio.", "ERR")
+        log("Install ffmpeg: https://ffmpeg.org/download.html", "ERR")
+        log(f"Your files are saved separately:", "WARN")
+        log(f"  Video: {video.name}", "WARN")
+        log(f"  Audio: {audio.name}", "WARN")
+        return None
+    
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(video),
+        "-i", str(audio),
+        "-c", "copy",
+        str(output)
+    ]
+    
+    try:
+        result = subprocess.run(cmd, capture_output=True, timeout=300)
+        if result.returncode == 0 and output.exists():
+            log("Merge successful!", "OK")
+            # Clean up separate streams
+            for _ in range(10):
+                try:
+                    video.unlink()
+                    audio.unlink()
+                    break
+                except:
+                    time.sleep(1)
+            return output
+        else:
+            log(f"Merge failed: {result.stderr.decode(errors='replace')[:100]}", "ERR")
+    except Exception as e:
+        log(f"Merge error: {e}", "ERR")
     
     return None
 
@@ -272,9 +356,14 @@ def fetch_metadata(url: str) -> Dict:
     return {}
 
 
-def is_movie(data: Dict) -> bool:
-    """Check if the content is a movie (single video)."""
-    return data.get("_type") != "playlist" or len(data.get("entries", [])) == 0
+def is_movie(data: Dict, url: str) -> bool:
+    """Check if the content is a movie (single video, not a series episode)."""
+    if data.get("_type") == "playlist" and len(data.get("entries", [])) > 0:
+        return False
+    # A URL with /shows/ is a series episode, not a movie
+    if "/shows/" in url or "/tv/" in url:
+        return False
+    return True
 
 
 def parse_series(data: Dict, url: str) -> tuple:
@@ -282,6 +371,12 @@ def parse_series(data: Dict, url: str) -> tuple:
     entries = data.get("entries", [])
     episodes = []
     seasons = {}
+    
+    # Check if entries have season/episode numbers
+    has_numbering = any(
+        e.get("season_number") and e.get("episode_number")
+        for e in entries[:5]
+    )
     
     for i, e in enumerate(entries):
         ep_url = e.get("url") or ""
@@ -297,12 +392,21 @@ def parse_series(data: Dict, url: str) -> tuple:
         if ep_url and not ep_url.startswith('http'):
             ep_url = f"https://www.hotstar.com{ep_url}"
         
+        season_num = e.get("season_number")
+        episode_num = e.get("episode_number")
+        
+        # If numbering is missing, try to infer from season grouping
+        if not season_num:
+            season_num = e.get("season") or 1
+        if not episode_num:
+            episode_num = i + 1
+        
         ep = {
             "id": ep_id,
             "title": safe_filename(e.get("title", f"Episode {i+1}")),
             "url": ep_url,
-            "season": e.get("season_number") or 1,
-            "episode": e.get("episode_number") or (i + 1),
+            "season": int(season_num),
+            "episode": int(episode_num),
         }
         episodes.append(ep)
         
@@ -310,6 +414,12 @@ def parse_series(data: Dict, url: str) -> tuple:
         if s not in seasons:
             seasons[s] = []
         seasons[s].append(ep)
+    
+    # Re-number episodes per season if all episodes were assigned sequential global numbers
+    if not has_numbering:
+        for s_num, s_eps in seasons.items():
+            for idx, ep in enumerate(s_eps):
+                ep["episode"] = idx + 1
     
     # Get series title
     title = data.get("title") or data.get("series") or "Unknown"
@@ -319,6 +429,123 @@ def parse_series(data: Dict, url: str) -> tuple:
             title = safe_filename(m.group(1).replace('-', ' ').title())
     
     return title, episodes, seasons
+
+
+def fetch_episode_details(url: str) -> Dict:
+    """Fetch full metadata for a single episode (not flat-playlist)."""
+    log("Fetching episode details...", "DBG")
+    cmd = [
+        sys.executable, "-m", "yt_dlp",
+        "--cookies-from-browser", BROWSER,
+        "--skip-download", "--print-json", url
+    ]
+    try:
+        r = subprocess.run(
+            cmd, capture_output=True, text=True,
+            timeout=120, encoding='utf-8', errors='replace'
+        )
+        if r.returncode == 0:
+            return json.loads(r.stdout)
+    except Exception:
+        pass
+    return {}
+
+
+def extract_episode_info(url: str, data: Dict) -> Dict:
+    """Extract season/episode numbers from URL patterns or metadata."""
+    info = {
+        "season": data.get("season_number"),
+        "episode": data.get("episode_number"),
+        "series": data.get("series"),
+        "title": data.get("title") or data.get("episode") or "",
+    }
+    
+    # Try to get from full metadata if flat-playlist didn't have it
+    if not info["season"] or not info["episode"]:
+        details = fetch_episode_details(url)
+        if details:
+            info["season"] = info["season"] or details.get("season_number")
+            info["episode"] = info["episode"] or details.get("episode_number")
+            info["series"] = info["series"] or details.get("series")
+            info["title"] = info["title"] or details.get("title") or ""
+    
+    # Fallback: try extracting from URL pattern
+    if not info["season"]:
+        m = re.search(r'[/\-]s(?:eason)?[_\-]?(\d+)', url, re.IGNORECASE)
+        info["season"] = int(m.group(1)) if m else 1
+    
+    if not info["episode"]:
+        m = re.search(r'[/\-]e(?:pisode)?[_\-]?(\d+)', url, re.IGNORECASE)
+        if m:
+            info["episode"] = int(m.group(1))
+    
+    # Extract series name from URL
+    if not info["series"]:
+        m = re.search(r'/shows?/([^/]+)/', url)
+        if m:
+            info["series"] = m.group(1).replace('-', ' ').title()
+    
+    return info
+
+
+def download_single_episode(url: str, output_dir: Path) -> bool:
+    """Download a single episode URL with proper S##E## naming."""
+    log("Detected: Series episode", "INFO")
+    log("Fetching episode info for proper naming...", "INFO")
+    
+    data = fetch_metadata(url)
+    info = extract_episode_info(url, data)
+    
+    series_name = safe_filename(info.get("series") or "Unknown Series")
+    ep_title = safe_filename(info.get("title") or "Episode")
+    season = info.get("season") or 1
+    episode = info.get("episode")
+    
+    # Build filename
+    if episode:
+        base_name = f"S{season:02d}E{episode:02d} {ep_title}"
+    else:
+        base_name = f"S{season:02d} {ep_title}"
+    
+    # Create series subfolder
+    series_dir = output_dir / series_name
+    series_dir.mkdir(parents=True, exist_ok=True)
+    
+    output_path = series_dir / f"{base_name}.mp4"
+    if output_path.exists():
+        log("Already downloaded, skipping", "WARN")
+        return True
+    
+    log(f"Saving as: {base_name}.mp4", "INFO")
+    log(f"Folder: {series_dir}", "INFO")
+    
+    args = [
+        "--cookies-from-browser", BROWSER,
+        "-f", VIDEO_QUALITY,
+        "--merge-output-format", "mp4",
+        "-o", str(series_dir / f"{base_name}.%(ext)s"),
+        "--no-part",
+        "--file-access-retries", "50",
+        "--retries", "20",
+        "--write-thumbnail",
+        "--convert-thumbnails", "jpg",
+        url
+    ]
+    
+    run_ytdlp(args)
+    time.sleep(5)
+    
+    video = find_video_file(series_dir, base_name)
+    if video and video.exists():
+        log(f"Downloaded: {video.name} ({video.stat().st_size // 1_000_000} MB)", "OK")
+        thumb = find_thumbnail(series_dir, base_name)
+        if thumb:
+            embed_thumbnail(video, thumb)
+        cleanup_temp_files(series_dir, base_name)
+        return True
+    
+    log("Download failed", "ERR")
+    return False
 
 
 def list_episodes(title: str, seasons: Dict):
@@ -498,6 +725,13 @@ Examples:
     
     print_banner()
     
+    # Check for ffmpeg
+    if not check_ffmpeg():
+        log("ffmpeg not found in PATH!", "WARN")
+        log("Video+audio merging and thumbnail embedding will not work.", "WARN")
+        log("Install: https://ffmpeg.org/download.html (then add to PATH)", "WARN")
+        print()
+    
     # Fetch metadata
     data = fetch_metadata(args.url)
     if not data:
@@ -507,12 +741,17 @@ Examples:
     output_dir = Path(args.output) if args.output else OUTPUT_DIR
     
     # Check if it's a movie or series
-    if is_movie(data):
+    if is_movie(data, args.url):
         log("Detected: Movie", "INFO")
         download_movie(args.url, output_dir)
         sys.exit(0)
     
-    # It's a series
+    # Single episode URL (not a playlist, but from a series)
+    if data.get("_type") != "playlist" or len(data.get("entries", [])) == 0:
+        download_single_episode(args.url, output_dir)
+        sys.exit(0)
+    
+    # It's a series playlist
     title, episodes, seasons = parse_series(data, args.url)
     
     if not episodes:
