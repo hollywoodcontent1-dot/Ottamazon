@@ -717,11 +717,25 @@ Examples:
     parser.add_argument("-l", "--list", action="store_true", help="List episodes only")
     parser.add_argument("-o", "--output", help="Output directory")
     parser.add_argument("-d", "--debug", action="store_true", help="Enable debug output")
+    parser.add_argument("-q", "--quality", 
+                        choices=["best", "4k", "1080p", "720p", "480p", "360p"],
+                        default="best",
+                        help="Video quality (default: best)")
     
     args = parser.parse_args()
     
-    global DEBUG
+    global DEBUG, VIDEO_QUALITY
     DEBUG = args.debug
+    
+    quality_map = {
+        "best": "bestvideo+bestaudio/best",
+        "4k": "bestvideo[height<=2160]+bestaudio/best[height<=2160]",
+        "1080p": "bestvideo[height<=1080]+bestaudio/best[height<=1080]",
+        "720p": "bestvideo[height<=720]+bestaudio/best[height<=720]",
+        "480p": "bestvideo[height<=480]+bestaudio/best[height<=480]",
+        "360p": "bestvideo[height<=360]+bestaudio/best[height<=360]",
+    }
+    VIDEO_QUALITY = quality_map[args.quality]
     
     print_banner()
     

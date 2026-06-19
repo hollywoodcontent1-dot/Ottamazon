@@ -99,6 +99,7 @@ python hotstar_dl.py "URL" --season 1 --output "D:\My Videos"
 | `--episodes RANGE` | `-e RANGE` | Episode range (e.g., `1-10` or `5`) |
 | `--all` | `-a` | Download all seasons |
 | `--list` | `-l` | List available episodes without downloading |
+| `--quality LEVEL` | `-q LEVEL` | Video quality: `best`, `4k`, `1080p`, `720p`, `480p`, `360p` (default: best) |
 | `--output PATH` | `-o PATH` | Set a custom output directory |
 | `--debug` | `-d` | Show detailed debug output |
 

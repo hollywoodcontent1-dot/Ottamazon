@@ -303,6 +303,112 @@
         .debug-toggle {
             margin-top: 8px;
         }
+
+        .quality-options {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .quality-option {
+            position: relative;
+        }
+
+        .quality-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .quality-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 10px 6px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .quality-option label:hover {
+            border-color: #30363d;
+            background: #1c2128;
+        }
+
+        .quality-option label .q-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .quality-option label .q-sub {
+            font-size: 0.6rem;
+            color: #484f58;
+            font-weight: 400;
+        }
+
+        .quality-option input[type="radio"]:checked + label {
+            box-shadow: 0 0 10px rgba(14, 116, 144, 0.12);
+        }
+
+        /* Best */
+        .quality-option.q-best input:checked + label {
+            background: linear-gradient(135deg, #0c2a2e, #0c1f2e);
+            border-color: #0e7490;
+            box-shadow: 0 0 12px rgba(14, 116, 144, 0.2);
+        }
+        .quality-option.q-best label .q-label { color: #67e8f9; }
+        .quality-option.q-best input:checked + label .q-label { color: #a5f3fc; }
+
+        /* 4K */
+        .quality-option.q-4k input:checked + label {
+            background: linear-gradient(135deg, #2d1a00, #1a1000);
+            border-color: #d97706;
+            box-shadow: 0 0 12px rgba(217, 119, 6, 0.2);
+        }
+        .quality-option.q-4k label .q-label { color: #fbbf24; }
+        .quality-option.q-4k input:checked + label .q-label { color: #fde68a; }
+
+        /* 1080p */
+        .quality-option.q-1080 input:checked + label {
+            background: linear-gradient(135deg, #1a0a2e, #120a2e);
+            border-color: #7c3aed;
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.2);
+        }
+        .quality-option.q-1080 label .q-label { color: #a78bfa; }
+        .quality-option.q-1080 input:checked + label .q-label { color: #c4b5fd; }
+
+        /* 720p */
+        .quality-option.q-720 input:checked + label {
+            background: linear-gradient(135deg, #0a2e1a, #0a2e10);
+            border-color: #059669;
+            box-shadow: 0 0 12px rgba(5, 150, 105, 0.2);
+        }
+        .quality-option.q-720 label .q-label { color: #34d399; }
+        .quality-option.q-720 input:checked + label .q-label { color: #6ee7b7; }
+
+        /* 480p */
+        .quality-option.q-480 input:checked + label {
+            background: linear-gradient(135deg, #1e1e2e, #1a1a2a);
+            border-color: #6366f1;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.15);
+        }
+        .quality-option.q-480 label .q-label { color: #818cf8; }
+        .quality-option.q-480 input:checked + label .q-label { color: #a5b4fc; }
+
+        /* 360p */
+        .quality-option.q-360 input:checked + label {
+            background: linear-gradient(135deg, #1e2028, #1a1c24);
+            border-color: #475569;
+            box-shadow: 0 0 12px rgba(71, 85, 105, 0.15);
+        }
+        .quality-option.q-360 label .q-label { color: #94a3b8; }
+        .quality-option.q-360 input:checked + label .q-label { color: #cbd5e1; }
     </style>
 </head>
 <body>
@@ -372,6 +478,54 @@
                 </div>
             </div>
 
+            <div class="field">
+                <label>Quality</label>
+                <div class="quality-options">
+                    <div class="quality-option q-best">
+                        <input type="radio" name="quality" id="q-best" value="best" checked>
+                        <label for="q-best">
+                            <span class="q-label">BEST</span>
+                            <span class="q-sub">Max</span>
+                        </label>
+                    </div>
+                    <div class="quality-option q-4k">
+                        <input type="radio" name="quality" id="q-4k" value="4k">
+                        <label for="q-4k">
+                            <span class="q-label">4K</span>
+                            <span class="q-sub">2160p</span>
+                        </label>
+                    </div>
+                    <div class="quality-option q-1080">
+                        <input type="radio" name="quality" id="q-1080" value="1080p">
+                        <label for="q-1080">
+                            <span class="q-label">FHD</span>
+                            <span class="q-sub">1080p</span>
+                        </label>
+                    </div>
+                    <div class="quality-option q-720">
+                        <input type="radio" name="quality" id="q-720" value="720p">
+                        <label for="q-720">
+                            <span class="q-label">HD</span>
+                            <span class="q-sub">720p</span>
+                        </label>
+                    </div>
+                    <div class="quality-option q-480">
+                        <input type="radio" name="quality" id="q-480" value="480p">
+                        <label for="q-480">
+                            <span class="q-label">SD</span>
+                            <span class="q-sub">480p</span>
+                        </label>
+                    </div>
+                    <div class="quality-option q-360">
+                        <input type="radio" name="quality" id="q-360" value="360p">
+                        <label for="q-360">
+                            <span class="q-label">LOW</span>
+                            <span class="q-sub">360p</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
             <div class="toggle-row" onclick="document.getElementById('custom-output').click()">
                 <input type="checkbox" id="custom-output" onclick="event.stopPropagation()">
                 <label for="custom-output">Custom output folder</label>
@@ -405,6 +559,7 @@
         const urlInput = document.getElementById('url');
         const urlBadge = document.getElementById('url-badge');
         const modeRadios = document.querySelectorAll('input[name="mode"]');
+        const qualityRadios = document.querySelectorAll('input[name="quality"]');
         const seasonNum = document.getElementById('season-num');
         const epSeasonNum = document.getElementById('ep-season-num');
         const epFrom = document.getElementById('ep-from');
@@ -495,6 +650,11 @@
                 if (out) cmd += ` --output "${out}"`;
             }
 
+            const quality = document.querySelector('input[name="quality"]:checked')?.value || 'best';
+            if (quality !== 'best') {
+                cmd += ` --quality ${quality}`;
+            }
+
             if (debugFlag.checked) {
                 cmd += ` --debug`;
             }
@@ -509,6 +669,10 @@
                 updateConditionals();
                 buildCommand();
             });
+        });
+
+        qualityRadios.forEach(r => {
+            r.addEventListener('change', buildCommand);
         });
 
         customOutput.addEventListener('change', () => {
