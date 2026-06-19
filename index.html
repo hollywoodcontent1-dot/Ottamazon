@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JioHotstar Downloader - Command Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d1117;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 30% 0%, rgba(14, 116, 144, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 100%, rgba(6, 95, 70, 0.1) 0%, transparent 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 620px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #06b6d4, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .field input[type="text"],
+        .field input[type="number"],
+        .field select {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #f0f6fc;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #0e7490;
+            box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.15);
+        }
+
+        .field input::placeholder {
+            color: #484f58;
+        }
+
+        .url-input-wrapper {
+            position: relative;
+        }
+
+        .url-badge {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: none;
+        }
+
+        .url-badge.show {
+            display: inline-block;
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #065f46;
+        }
+
+        .url-badge.movie {
+            display: inline-block;
+            background: #7c2d12;
+            color: #fdba74;
+            border: 1px solid #9a3412;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .option {
+            position: relative;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 10px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            color: #8b949e;
+            text-align: center;
+            transition: all 0.15s;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 500;
+        }
+
+        .option label .icon {
+            font-size: 0.95rem;
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: #0c2d28;
+            border-color: #0e7490;
+            color: #5eead4;
+            box-shadow: 0 0 10px rgba(14, 116, 144, 0.12);
+        }
+
+        .option label:hover {
+            border-color: #30363d;
+            background: #1c2128;
+        }
+
+        .conditional {
+            display: none;
+            margin-top: 14px;
+            animation: slideDown 0.2s ease;
+        }
+
+        .conditional.visible {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .range-fields {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .range-fields .range-sep {
+            color: #484f58;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding-top: 22px;
+        }
+
+        .range-fields .field {
+            margin-bottom: 0;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+
+        .toggle-row:hover {
+            border-color: #30363d;
+        }
+
+        .toggle-row input[type="checkbox"] {
+            accent-color: #0e7490;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .toggle-row label {
+            font-size: 0.83rem;
+            color: #8b949e;
+            cursor: pointer;
+        }
+
+        .conditional.output-field {
+            margin-top: 10px;
+        }
+
+        .output-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #21262d;
+        }
+
+        .command-box {
+            position: relative;
+            background: #010409;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            padding: 16px 60px 16px 16px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #58a6ff;
+            word-break: break-all;
+            line-height: 1.6;
+            min-height: 52px;
+        }
+
+        .command-box .placeholder {
+            color: #30363d;
+            font-style: italic;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #0c2d28;
+            border: 1px solid #0e7490;
+            border-radius: 6px;
+            color: #5eead4;
+            padding: 7px 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn:hover {
+            background: #134e4a;
+            border-color: #14b8a6;
+            color: #99f6e4;
+        }
+
+        .copy-btn.copied {
+            background: #064e3b;
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+
+        .debug-toggle {
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>JioHotstar Downloader</h1>
+            <p>Paste a link, pick options, copy the command</p>
+        </div>
+
+        <div class="card">
+            <div class="field">
+                <label>Hotstar URL</label>
+                <div class="url-input-wrapper">
+                    <input type="text" id="url" placeholder="https://www.hotstar.com/in/shows/..." autofocus>
+                    <span class="url-badge" id="url-badge"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Download type</label>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="mode" id="mode-all" value="all">
+                        <label for="mode-all"><span class="icon">📦</span> All seasons</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="mode" id="mode-season" value="season">
+                        <label for="mode-season"><span class="icon">📂</span> Specific season</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="mode" id="mode-episodes" value="episodes">
+                        <label for="mode-episodes"><span class="icon">🎯</span> Episode range</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="mode" id="mode-single" value="single">
+                        <label for="mode-single"><span class="icon">🎬</span> Single / Movie</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="mode" id="mode-list" value="list">
+                        <label for="mode-list"><span class="icon">📋</span> List all</label>
+                    </div>
+                </div>
+
+                <div class="conditional" id="cond-season">
+                    <div class="field">
+                        <label>Season number</label>
+                        <input type="number" id="season-num" placeholder="e.g. 1" min="1">
+                    </div>
+                </div>
+
+                <div class="conditional" id="cond-episodes">
+                    <div class="field">
+                        <label>Season number</label>
+                        <input type="number" id="ep-season-num" placeholder="e.g. 2" min="1" style="margin-bottom:12px">
+                    </div>
+                    <div class="range-fields">
+                        <div class="field">
+                            <label>From episode</label>
+                            <input type="number" id="ep-from" placeholder="1" min="1">
+                        </div>
+                        <span class="range-sep">to</span>
+                        <div class="field">
+                            <label>To episode</label>
+                            <input type="number" id="ep-to" placeholder="10" min="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toggle-row" onclick="document.getElementById('custom-output').click()">
+                <input type="checkbox" id="custom-output" onclick="event.stopPropagation()">
+                <label for="custom-output">Custom output folder</label>
+            </div>
+
+            <div class="conditional output-field" id="cond-output">
+                <div class="field" style="margin-top:10px">
+                    <input type="text" id="output-path" placeholder="D:\My Videos\Hotstar">
+                </div>
+            </div>
+
+            <div class="toggle-row debug-toggle" onclick="document.getElementById('debug-flag').click()">
+                <input type="checkbox" id="debug-flag" onclick="event.stopPropagation()">
+                <label for="debug-flag">Enable debug output</label>
+            </div>
+
+            <div class="output-section">
+                <div class="field">
+                    <label>Generated Command</label>
+                    <div class="command-box" id="command-output">
+                        <span class="placeholder">Enter a URL above to generate the command</span>
+                        <button class="copy-btn" id="copy-btn" style="display:none">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('url');
+        const urlBadge = document.getElementById('url-badge');
+        const modeRadios = document.querySelectorAll('input[name="mode"]');
+        const seasonNum = document.getElementById('season-num');
+        const epSeasonNum = document.getElementById('ep-season-num');
+        const epFrom = document.getElementById('ep-from');
+        const epTo = document.getElementById('ep-to');
+        const customOutput = document.getElementById('custom-output');
+        const debugFlag = document.getElementById('debug-flag');
+        const outputPath = document.getElementById('output-path');
+        const commandOutput = document.getElementById('command-output');
+        const copyBtn = document.getElementById('copy-btn');
+
+        const condSeason = document.getElementById('cond-season');
+        const condEpisodes = document.getElementById('cond-episodes');
+        const condOutput = document.getElementById('cond-output');
+
+        function getMode() {
+            return document.querySelector('input[name="mode"]:checked')?.value || 'all';
+        }
+
+        function setMode(mode) {
+            const radio = document.getElementById(`mode-${mode}`);
+            if (radio) radio.checked = true;
+            updateConditionals();
+        }
+
+        function trimUrl(url) {
+            // Remove trailing /watch or /watch/ from the URL
+            return url.replace(/\/watch\/?(\?.*)?$/, '');
+        }
+
+        function detectUrlType(url) {
+            const lower = url.toLowerCase();
+            if (lower.includes('/movies/') || lower.includes('/movie/')) {
+                urlBadge.textContent = 'Movie';
+                urlBadge.className = 'url-badge movie';
+                setMode('single');
+            } else if (lower.includes('/shows/') || lower.includes('/show/') || lower.includes('/tv/')) {
+                urlBadge.textContent = 'Series';
+                urlBadge.className = 'url-badge show';
+                if (getMode() === 'single') {
+                    setMode('all');
+                }
+            } else {
+                urlBadge.className = 'url-badge';
+            }
+        }
+
+        function updateConditionals() {
+            const mode = getMode();
+            condSeason.classList.toggle('visible', mode === 'season');
+            condEpisodes.classList.toggle('visible', mode === 'episodes');
+        }
+
+        function buildCommand() {
+            let url = urlInput.value.trim();
+            if (!url) {
+                commandOutput.innerHTML = '<span class="placeholder">Enter a URL above to generate the command</span>';
+                copyBtn.style.display = 'none';
+                return;
+            }
+
+            // Trim /watch from URL
+            url = trimUrl(url);
+
+            const mode = getMode();
+            let cmd = `python hotstar_dl.py "${url}"`;
+
+            if (mode === 'season') {
+                const s = seasonNum.value.trim();
+                cmd += ` --season ${s || '1'}`;
+            } else if (mode === 'episodes') {
+                const s = epSeasonNum.value.trim();
+                const from = epFrom.value.trim();
+                const to = epTo.value.trim();
+                cmd += ` --season ${s || '1'}`;
+                if (from && to) {
+                    cmd += ` --episodes ${from}-${to}`;
+                } else if (from) {
+                    cmd += ` --episodes ${from}`;
+                }
+            } else if (mode === 'all') {
+                cmd += ` --all`;
+            } else if (mode === 'list') {
+                cmd += ` --list`;
+            }
+
+            if (customOutput.checked) {
+                const out = outputPath.value.trim();
+                if (out) cmd += ` --output "${out}"`;
+            }
+
+            if (debugFlag.checked) {
+                cmd += ` --debug`;
+            }
+
+            commandOutput.textContent = cmd;
+            commandOutput.appendChild(copyBtn);
+            copyBtn.style.display = 'block';
+        }
+
+        modeRadios.forEach(r => {
+            r.addEventListener('change', () => {
+                updateConditionals();
+                buildCommand();
+            });
+        });
+
+        customOutput.addEventListener('change', () => {
+            condOutput.classList.toggle('visible', customOutput.checked);
+            buildCommand();
+        });
+
+        debugFlag.addEventListener('change', buildCommand);
+
+        urlInput.addEventListener('input', () => {
+            detectUrlType(urlInput.value);
+            buildCommand();
+        });
+
+        // Also handle paste events to immediately process the URL
+        urlInput.addEventListener('paste', (e) => {
+            setTimeout(() => {
+                detectUrlType(urlInput.value);
+                buildCommand();
+            }, 0);
+        });
+
+        [seasonNum, epSeasonNum, epFrom, epTo, outputPath].forEach(el => {
+            el.addEventListener('input', buildCommand);
+        });
+
+        copyBtn.addEventListener('click', () => {
+            const text = commandOutput.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('copied');
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy';
+                    copyBtn.classList.remove('copied');
+                }, 1500);
+            });
+        });
+
+        setMode('all');
+        updateConditionals();
+    </script>
+</body>
+</html>
