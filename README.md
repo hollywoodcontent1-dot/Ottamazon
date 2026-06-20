@@ -8,6 +8,16 @@ A command-line tool to download TV series and movies from JioHotstar (Hotstar) w
 
 ---
 
+## Command Builder (Web UI)
+
+Don't want to memorize commands? Use the web-based command builder:
+
+### [https://mathinraj.is-a.dev/jiohotstar-downloader](https://mathinraj.is-a.dev/jiohotstar-downloader/)
+
+Just paste your Hotstar URL, pick your options (season, quality, etc.), and copy the generated command directly into your terminal.
+
+---
+
 ## Features
 
 - Download entire series (all seasons or specific ones)
