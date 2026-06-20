@@ -1,6 +1,6 @@
-# JioHotstar CLI Downloader
+# OttBox
 
-A command-line tool to download TV series and movies from JioHotstar (Hotstar) with maximum quality, proper episode naming, and embedded thumbnails.
+Your multi-platform OTT downloader — download TV series and movies from OTT platforms with maximum quality, proper episode naming, and embedded thumbnails.
 
 ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
@@ -8,13 +8,22 @@ A command-line tool to download TV series and movies from JioHotstar (Hotstar) w
 
 ---
 
+## Supported Platforms
+
+| Platform | Status |
+|----------|--------|
+| JioHotstar (Hotstar) | Supported |
+| More coming soon... | Planned |
+
+---
+
 ## Command Builder (Web UI)
 
 Don't want to memorize commands? Use the web-based command builder:
 
-### [https://mathinraj.is-a.dev/jiohotstar-downloader](https://mathinraj.is-a.dev/jiohotstar-downloader/)
+### [https://mathinraj.is-a.dev/OttBox-Your-multi-platform-OTT-downloader](https://mathinraj.is-a.dev/OttBox-Your-multi-platform-OTT-downloader/)
 
-Just paste your Hotstar URL, pick your options (season, quality, etc.), and copy the generated command directly into your terminal.
+Just paste your URL, pick your options (season, quality, etc.), and copy the generated command directly into your terminal.
 
 ---
 
@@ -41,15 +50,15 @@ You need three things installed before using this tool:
 | **ffmpeg** | Merges video+audio, embeds thumbnails | See [ffmpeg install](#installing-ffmpeg) below |
 | **Firefox** (or Chrome/Edge) | Provides login cookies for authentication | Already installed on most systems |
 
-> **Important:** You must be logged into JioHotstar in your browser before running the tool. The script reads your browser cookies to authenticate downloads.
+> **Important:** You must be logged into the OTT platform in your browser before running the tool. The script reads your browser cookies to authenticate downloads.
 
 ---
 
 ## Installation
 
 ```bash
-git clone https://github.com/mathinraj/jiohotstar-downloader.git
-cd jiohotstar-downloader
+git clone https://github.com/mathinraj/OttBox-Your-multi-platform-OTT-downloader.git
+cd OttBox-Your-multi-platform-OTT-downloader
 pip install -r requirements.txt
 ```
 
@@ -121,7 +130,7 @@ python hotstar_dl.py "URL" --season 1 --output "D:\My Videos"
 Downloads are organized into folders by series name:
 
 ```
-~/Downloads/Hotstar/
+~/Downloads/OttBox/
 └── Breaking Bad/
     ├── S01E01 Episode Title.mp4
     ├── S01E02 Episode Title.mp4
@@ -132,7 +141,7 @@ Downloads are organized into folders by series name:
 Movies are saved directly in the output folder:
 
 ```
-~/Downloads/Hotstar/
+~/Downloads/OttBox/
 └── Movie Title.mp4
 ```
 
@@ -144,7 +153,7 @@ Open `hotstar_dl.py` and edit the config section at the top:
 
 ```python
 # Default output directory
-OUTPUT_DIR = Path.home() / "Downloads" / "Hotstar"
+OUTPUT_DIR = Path.home() / "Downloads" / "OttBox"
 
 # Video quality (max quality by default)
 VIDEO_QUALITY = "bestvideo+bestaudio/best"
@@ -203,7 +212,7 @@ If this prints version info, you're good to go.
 
 ### "Cookies not found" or authentication error
 
-- Make sure you are logged into JioHotstar in your browser
+- Make sure you are logged into the OTT platform in your browser
 - Close the browser completely before running the script (some browsers lock the cookie file while open)
 - If using Chrome/Edge, update the `BROWSER` variable in the script
 
@@ -221,13 +230,13 @@ Windows file locking issue. The script retries automatically, but if it persists
 
 ### Slow downloads
 
-JioHotstar may throttle connections. The script uses retries — just let it run. You can also try running at off-peak hours.
+The platform may throttle connections. The script uses retries — just let it run. You can also try running at off-peak hours.
 
 ---
 
 ## How It Works
 
-1. Reads your browser cookies to authenticate with JioHotstar
+1. Reads your browser cookies to authenticate with the OTT platform
 2. Fetches metadata (episode list, season info, titles) via yt-dlp
 3. Downloads the best available video and audio streams separately
 4. Merges them into a single `.mp4` file using ffmpeg
@@ -242,7 +251,7 @@ MIT — free to use and modify for personal use.
 
 ## Disclaimer
 
-This tool is for personal use only. Respect content creators and JioHotstar's terms of service. Only download content you have legitimate access to through your subscription.
+This tool is for personal use only. Respect content creators and platform terms of service. Only download content you have legitimate access to through your subscription.
 
 ---
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-🎬 JioHotstar CLI Downloader
-============================
-Download TV series and movies from JioHotstar with max quality,
+📦 OttBox — Your multi-platform OTT downloader
+================================================
+Download TV series and movies from OTT platforms with max quality,
 proper naming (S01E01 format), and embedded thumbnails.
 
 Usage:
@@ -15,7 +15,7 @@ Requirements:
     - Python 3.8+
     - yt-dlp (pip install yt-dlp)
     - ffmpeg in PATH
-    - Firefox with JioHotstar login
+    - Browser with OTT platform login
 
 Author: https://github.com/YOUR_USERNAME
 License: MIT
@@ -92,7 +92,7 @@ def print_banner():
     """Print app banner."""
     print(f"""
 {Color.MAGENTA}{Color.BOLD}╔══════════════════════════════════════════════════════════╗
-║  🎬  JioHotstar CLI Downloader                             ║
+║  📦  OttBox — Your multi-platform OTT downloader         ║
 ║      Max Quality • Auto Thumbnails • Smart Naming          ║
 ╚══════════════════════════════════════════════════════════╝{Color.RESET}
 """)
@@ -333,7 +333,7 @@ def cleanup_temp_files(output_dir: Path, base_name: str):
 # ============================================================================
 
 def fetch_metadata(url: str) -> Dict:
-    """Fetch content metadata from JioHotstar."""
+    """Fetch content metadata from the OTT platform."""
     log("Fetching metadata...", "INFO")
     
     cmd = [
@@ -698,7 +698,7 @@ def main():
     os.system("")
     
     parser = argparse.ArgumentParser(
-        description="🎬 JioHotstar CLI Downloader - Download series and movies",
+        description="📦 OttBox — Download series and movies from OTT platforms",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -710,7 +710,7 @@ Examples:
         """
     )
     
-    parser.add_argument("url", help="JioHotstar URL (series or movie)")
+    parser.add_argument("url", help="OTT platform URL (series or movie)")
     parser.add_argument("-s", "--season", type=int, help="Season number to download")
     parser.add_argument("-e", "--episodes", help="Episode range (e.g., '1-10' or '5')")
     parser.add_argument("-a", "--all", action="store_true", help="Download all seasons")
