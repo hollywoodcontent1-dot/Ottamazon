@@ -721,11 +721,17 @@ Examples:
                         choices=["best", "4k", "1080p", "720p", "480p", "360p"],
                         default="best",
                         help="Video quality (default: best)")
+    parser.add_argument("-b", "--browser",
+                        choices=["firefox", "chrome", "edge", "brave", "opera", "safari"],
+                        default=None,
+                        help="Browser to use for cookies (default: firefox)")
     
     args = parser.parse_args()
     
-    global DEBUG, VIDEO_QUALITY
+    global DEBUG, VIDEO_QUALITY, BROWSER
     DEBUG = args.debug
+    if args.browser:
+        BROWSER = args.browser
     
     quality_map = {
         "best": "bestvideo+bestaudio/best",

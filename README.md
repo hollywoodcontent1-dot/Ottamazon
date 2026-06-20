@@ -110,6 +110,7 @@ python hotstar_dl.py "URL" --season 1 --output "D:\My Videos"
 | `--all` | `-a` | Download all seasons |
 | `--list` | `-l` | List available episodes without downloading |
 | `--quality LEVEL` | `-q LEVEL` | Video quality: `best`, `4k`, `1080p`, `720p`, `480p`, `360p` (default: best) |
+| `--browser NAME` | `-b NAME` | Browser for cookies: `firefox`, `chrome`, `edge`, `brave`, `opera`, `safari` (default: firefox) |
 | `--output PATH` | `-o PATH` | Set a custom output directory |
 | `--debug` | `-d` | Show detailed debug output |
 
@@ -121,7 +122,7 @@ Downloads are organized into folders by series name:
 
 ```
 ~/Downloads/Hotstar/
-└── Ayyanar Thunai/
+└── Breaking Bad/
     ├── S01E01 Episode Title.mp4
     ├── S01E02 Episode Title.mp4
     ├── S01E03 Episode Title.mp4
@@ -149,10 +150,11 @@ OUTPUT_DIR = Path.home() / "Downloads" / "Hotstar"
 VIDEO_QUALITY = "bestvideo+bestaudio/best"
 
 # Browser for cookies: "firefox", "chrome", or "edge"
+# Can also be set via --browser flag in the command
 BROWSER = "firefox"
 ```
 
-If you use **Chrome** or **Edge** instead of Firefox, change the `BROWSER` value accordingly.
+If you use **Chrome** or **Edge** instead of Firefox, either change the `BROWSER` value above or pass `--browser chrome` in the command.
 
 ---
 
