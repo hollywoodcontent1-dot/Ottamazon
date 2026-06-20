@@ -3,285 +3,461 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OttBox - Command Builder</title>
+    <title>OttBox — Multi-Platform OTT Downloader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #09090b;
+            --surface: #131316;
+            --surface-2: #1a1a1f;
+            --border: #27272a;
+            --border-hover: #3f3f46;
+            --text: #fafafa;
+            --text-muted: #a1a1aa;
+            --text-dim: #52525b;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --green: #22c55e;
+            --green-dim: #166534;
+            --amber: #f59e0b;
+            --amber-dim: #78350f;
+            --red: #ef4444;
+            --radius: 12px;
+            --radius-sm: 8px;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0d1117;
-            color: #e0e0e0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
-            display: flex;
+            padding: 24px 16px 80px;
+            background-image:
+                radial-gradient(ellipse at 20% -10%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 110%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
+        }
+
+        .wrapper {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .hero {
+            text-align: center;
+            padding: 48px 0 36px;
+        }
+
+        .hero-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 16px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            background-image:
-                radial-gradient(ellipse at 30% 0%, rgba(14, 116, 144, 0.12) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 100%, rgba(6, 95, 70, 0.1) 0%, transparent 50%);
+            font-size: 28px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
         }
 
-        .container {
-            width: 100%;
-            max-width: 620px;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 28px;
-        }
-
-        .header h1 {
-            font-size: 1.6rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #06b6d4, #10b981, #34d399);
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe 30%, #a5b4fc 60%, #818cf8);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: 6px;
         }
 
-        .header p {
-            font-size: 0.85rem;
-            color: #6b7280;
+        .hero p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
         }
 
+        /* Platform badges */
+        .platform-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .plat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+            transition: all 0.2s;
+        }
+
+        .plat-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .plat-badge.free .dot { background: var(--green); }
+        .plat-badge.login .dot { background: var(--amber); }
+
+        /* Card */
         .card {
-            background: #161b22;
-            border: 1px solid #21262d;
-            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
             padding: 28px;
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+            margin-top: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
         }
 
+        /* Detected platform pill */
+        .detected-platform {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            animation: fadeSlide 0.25s ease;
+        }
+
+        .detected-platform.visible { display: flex; }
+
+        .detected-platform.login-needed {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .detected-platform.free-platform {
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+
+        .detected-platform .dp-icon { font-size: 1.1rem; }
+        .detected-platform .dp-label { flex: 1; }
+        .detected-platform .dp-tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .detected-platform.login-needed .dp-tag {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .detected-platform.free-platform .dp-tag {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fields */
         .field {
             margin-bottom: 20px;
         }
 
-        .field label {
+        .field-label {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            color: #8b949e;
+            color: var(--text-dim);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.08em;
             margin-bottom: 8px;
         }
 
-        .field input[type="text"],
-        .field input[type="number"],
-        .field select {
+        input[type="text"],
+        input[type="number"],
+        select {
             width: 100%;
             padding: 12px 14px;
-            background: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 8px;
-            color: #f0f6fc;
-            font-size: 0.95rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-family: inherit;
             outline: none;
-            transition: all 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .field input:focus,
-        .field select:focus {
-            border-color: #0e7490;
-            box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.15);
+        input:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
         }
 
-        .field input::placeholder {
-            color: #484f58;
-        }
+        input::placeholder { color: var(--text-dim); }
 
-        .url-input-wrapper {
-            position: relative;
-        }
-
-        .url-badge {
-            position: absolute;
-            top: -10px;
-            right: 10px;
-            font-size: 0.65rem;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: none;
-        }
-
-        .url-badge.show {
-            display: inline-block;
-            background: #064e3b;
-            color: #6ee7b7;
-            border: 1px solid #065f46;
-        }
-
-        .url-badge.movie {
-            display: inline-block;
-            background: #7c2d12;
-            color: #fdba74;
-            border: 1px solid #9a3412;
-        }
-
-        .options {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
+        /* Chip selectors */
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
-        .option {
+        .chip {
             position: relative;
         }
 
-        .option input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
+        .chip input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .chip label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
         }
 
-        .option label {
+        .chip label:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-2);
+        }
+
+        .chip input:checked + label {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: #c7d2fe;
+        }
+
+        .chip label .chip-icon { font-size: 0.95rem; }
+
+        /* Quality pills */
+        .quality-row {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+
+        .q-pill { position: relative; }
+        .q-pill input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .q-pill label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            padding: 10px 4px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .q-pill label:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-2);
+        }
+
+        .q-pill label .q-main {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .q-pill label .q-sub {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+        }
+
+        .q-pill.q-best input:checked + label {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: #6366f1;
+        }
+        .q-pill.q-best input:checked + label .q-main { color: #a5b4fc; }
+
+        .q-pill.q-4k input:checked + label {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+        }
+        .q-pill.q-4k input:checked + label .q-main { color: #fde68a; }
+
+        .q-pill.q-1080 input:checked + label {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: #8b5cf6;
+        }
+        .q-pill.q-1080 input:checked + label .q-main { color: #c4b5fd; }
+
+        .q-pill.q-720 input:checked + label {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: #22c55e;
+        }
+        .q-pill.q-720 input:checked + label .q-main { color: #86efac; }
+
+        .q-pill.q-480 input:checked + label {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: #6366f1;
+        }
+        .q-pill.q-480 input:checked + label .q-main { color: #a5b4fc; }
+
+        .q-pill.q-360 input:checked + label {
+            background: rgba(113, 113, 122, 0.1);
+            border-color: #71717a;
+        }
+        .q-pill.q-360 input:checked + label .q-main { color: #a1a1aa; }
+
+        /* Browser selector */
+        .browser-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .b-opt { position: relative; }
+        .b-opt input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .b-opt label {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 10px 10px;
-            background: #0d1117;
-            border: 1px solid #21262d;
-            border-radius: 8px;
+            width: 42px;
+            height: 42px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 0.78rem;
-            color: #8b949e;
-            text-align: center;
             transition: all 0.15s;
-            text-transform: none;
-            letter-spacing: 0;
-            font-weight: 500;
         }
 
-        .option label .icon {
-            font-size: 0.95rem;
+        .b-opt label:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-2);
+            transform: translateY(-1px);
         }
 
-        .option input[type="radio"]:checked + label {
-            background: #0c2d28;
-            border-color: #0e7490;
-            color: #5eead4;
-            box-shadow: 0 0 10px rgba(14, 116, 144, 0.12);
+        .b-opt input:checked + label {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
         }
 
-        .option label:hover {
-            border-color: #30363d;
-            background: #1c2128;
-        }
+        .b-opt label img { border-radius: 2px; }
 
-        .conditional {
-            display: none;
-            margin-top: 14px;
-            animation: slideDown 0.2s ease;
-        }
+        /* Conditionals */
+        .cond { display: none; margin-top: 14px; animation: fadeSlide 0.2s ease; }
+        .cond.vis { display: block; }
 
-        .conditional.visible {
-            display: block;
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .range-fields {
+        .range-grid {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             gap: 10px;
             align-items: center;
         }
 
-        .range-fields .range-sep {
-            color: #484f58;
+        .range-grid .sep {
+            color: var(--text-dim);
             font-size: 0.85rem;
-            font-weight: 500;
             padding-top: 22px;
         }
 
-        .range-fields .field {
-            margin-bottom: 0;
-        }
+        .range-grid .field { margin-bottom: 0; }
 
+        /* Toggle rows */
         .toggle-row {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-top: 14px;
             padding: 10px 14px;
-            background: #0d1117;
-            border: 1px solid #21262d;
-            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
             cursor: pointer;
             transition: border-color 0.15s;
+            margin-top: 12px;
         }
 
-        .toggle-row:hover {
-            border-color: #30363d;
-        }
+        .toggle-row:hover { border-color: var(--border-hover); }
 
         .toggle-row input[type="checkbox"] {
-            accent-color: #0e7490;
-            width: 16px;
-            height: 16px;
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
             cursor: pointer;
         }
 
         .toggle-row label {
-            font-size: 0.83rem;
-            color: #8b949e;
+            font-size: 0.82rem;
+            color: var(--text-muted);
             cursor: pointer;
         }
 
-        .conditional.output-field {
-            margin-top: 10px;
-        }
-
+        /* Output section */
         .output-section {
             margin-top: 24px;
             padding-top: 20px;
-            border-top: 1px solid #21262d;
+            border-top: 1px solid var(--border);
         }
 
-        .command-box {
+        .cmd-box {
             position: relative;
-            background: #010409;
-            border: 1px solid #21262d;
-            border-radius: 8px;
-            padding: 16px 60px 16px 16px;
-            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-            font-size: 0.82rem;
-            color: #58a6ff;
+            background: #050507;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 56px 16px 16px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: #a5b4fc;
             word-break: break-all;
-            line-height: 1.6;
+            line-height: 1.7;
             min-height: 52px;
         }
 
-        .command-box .placeholder {
-            color: #30363d;
+        .cmd-box .ph {
+            color: var(--text-dim);
             font-style: italic;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
         }
 
         .copy-btn {
             position: absolute;
             top: 12px;
             right: 12px;
-            background: #0c2d28;
-            border: 1px solid #0e7490;
+            background: var(--accent-glow);
+            border: 1px solid rgba(99, 102, 241, 0.3);
             border-radius: 6px;
-            color: #5eead4;
-            padding: 7px 12px;
-            font-size: 0.72rem;
+            color: #c7d2fe;
+            padding: 6px 12px;
+            font-size: 0.7rem;
             font-weight: 600;
+            font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.15s;
             text-transform: uppercase;
@@ -289,531 +465,358 @@
         }
 
         .copy-btn:hover {
-            background: #134e4a;
-            border-color: #14b8a6;
-            color: #99f6e4;
+            background: rgba(99, 102, 241, 0.25);
+            border-color: var(--accent);
+            color: #e0e7ff;
         }
 
         .copy-btn.copied {
-            background: #064e3b;
-            border-color: #10b981;
-            color: #6ee7b7;
+            background: rgba(34, 197, 94, 0.15);
+            border-color: rgba(34, 197, 94, 0.3);
+            color: #86efac;
         }
 
-        .debug-toggle {
-            margin-top: 8px;
-        }
-
-        .browser-options {
-            display: flex;
-            gap: 10px;
-        }
-
-        .browser-option {
-            position: relative;
-        }
-
-        .browser-option input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .browser-option label {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            background: #0d1117;
-            border: 1px solid #21262d;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .browser-option label:hover {
-            border-color: #30363d;
-            background: #1c2128;
-            transform: scale(1.05);
-        }
-
-        .browser-option input:checked + label {
-            background: #0c2d28;
-            border-color: #0e7490;
-            box-shadow: 0 0 8px rgba(14, 116, 144, 0.15);
-            transform: scale(1.08);
-        }
-
-        .browser-option label img,
-        .browser-option label svg {
-            border-radius: 2px;
-        }
-
-        .quality-options {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-        }
-
-        .quality-option {
-            position: relative;
-        }
-
-        .quality-option input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .quality-option label {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            padding: 10px 6px;
-            background: #0d1117;
-            border: 1px solid #21262d;
-            border-radius: 8px;
-            cursor: pointer;
+        /* Footer */
+        .footer {
             text-align: center;
-            transition: all 0.15s;
+            margin-top: 28px;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            line-height: 1.6;
         }
 
-        .quality-option label:hover {
-            border-color: #30363d;
-            background: #1c2128;
+        .footer a {
+            color: var(--text-muted);
+            text-decoration: none;
         }
 
-        .quality-option label .q-label {
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
+        .footer a:hover { color: var(--text); }
 
-        .quality-option label .q-sub {
-            font-size: 0.6rem;
-            color: #484f58;
-            font-weight: 400;
+        /* Responsive */
+        @media (max-width: 500px) {
+            .hero h1 { font-size: 1.6rem; }
+            .card { padding: 20px; }
+            .quality-row { grid-template-columns: repeat(3, 1fr); }
+            .chip-group { gap: 6px; }
+            .chip label { padding: 8px 10px; font-size: 0.75rem; }
         }
-
-        .quality-option input[type="radio"]:checked + label {
-            box-shadow: 0 0 10px rgba(14, 116, 144, 0.12);
-        }
-
-        /* Best */
-        .quality-option.q-best input:checked + label {
-            background: linear-gradient(135deg, #0c2a2e, #0c1f2e);
-            border-color: #0e7490;
-            box-shadow: 0 0 12px rgba(14, 116, 144, 0.2);
-        }
-        .quality-option.q-best label .q-label { color: #67e8f9; }
-        .quality-option.q-best input:checked + label .q-label { color: #a5f3fc; }
-
-        /* 4K */
-        .quality-option.q-4k input:checked + label {
-            background: linear-gradient(135deg, #2d1a00, #1a1000);
-            border-color: #d97706;
-            box-shadow: 0 0 12px rgba(217, 119, 6, 0.2);
-        }
-        .quality-option.q-4k label .q-label { color: #fbbf24; }
-        .quality-option.q-4k input:checked + label .q-label { color: #fde68a; }
-
-        /* 1080p */
-        .quality-option.q-1080 input:checked + label {
-            background: linear-gradient(135deg, #1a0a2e, #120a2e);
-            border-color: #7c3aed;
-            box-shadow: 0 0 12px rgba(124, 58, 237, 0.2);
-        }
-        .quality-option.q-1080 label .q-label { color: #a78bfa; }
-        .quality-option.q-1080 input:checked + label .q-label { color: #c4b5fd; }
-
-        /* 720p */
-        .quality-option.q-720 input:checked + label {
-            background: linear-gradient(135deg, #0a2e1a, #0a2e10);
-            border-color: #059669;
-            box-shadow: 0 0 12px rgba(5, 150, 105, 0.2);
-        }
-        .quality-option.q-720 label .q-label { color: #34d399; }
-        .quality-option.q-720 input:checked + label .q-label { color: #6ee7b7; }
-
-        /* 480p */
-        .quality-option.q-480 input:checked + label {
-            background: linear-gradient(135deg, #1e1e2e, #1a1a2a);
-            border-color: #6366f1;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.15);
-        }
-        .quality-option.q-480 label .q-label { color: #818cf8; }
-        .quality-option.q-480 input:checked + label .q-label { color: #a5b4fc; }
-
-        /* 360p */
-        .quality-option.q-360 input:checked + label {
-            background: linear-gradient(135deg, #1e2028, #1a1c24);
-            border-color: #475569;
-            box-shadow: 0 0 12px rgba(71, 85, 105, 0.15);
-        }
-        .quality-option.q-360 label .q-label { color: #94a3b8; }
-        .quality-option.q-360 input:checked + label .q-label { color: #cbd5e1; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
+    <div class="wrapper">
+        <div class="hero">
+            <div class="hero-icon">📦</div>
             <h1>OttBox</h1>
-            <p>Your multi-platform OTT downloader — paste a link, pick options, copy the command</p>
+            <p>Multi-platform OTT downloader — paste a link, pick options, copy the command</p>
+            <div class="platform-strip">
+                <span class="plat-badge login"><span class="dot"></span>JioHotstar</span>
+                <span class="plat-badge login"><span class="dot"></span>Zee5</span>
+                <span class="plat-badge login"><span class="dot"></span>SonyLIV</span>
+                <span class="plat-badge free"><span class="dot"></span>MX Player</span>
+                <span class="plat-badge free"><span class="dot"></span>Amazon MiniTV</span>
+                <span class="plat-badge login"><span class="dot"></span>ShemarooMe</span>
+            </div>
         </div>
 
         <div class="card">
-            <div class="field">
-                <label>OTT URL</label>
-                <div class="url-input-wrapper">
-                    <input type="text" id="url" placeholder="https://www.hotstar.com/in/shows/... (more platforms coming soon)" autofocus>
-                    <span class="url-badge" id="url-badge"></span>
-                </div>
+            <!-- Detected platform -->
+            <div class="detected-platform" id="detected-plat">
+                <span class="dp-icon" id="dp-icon"></span>
+                <span class="dp-label" id="dp-label"></span>
+                <span class="dp-tag" id="dp-tag"></span>
             </div>
 
+            <!-- URL -->
             <div class="field">
-                <label>Download type</label>
-                <div class="options">
-                    <div class="option">
-                        <input type="radio" name="mode" id="mode-all" value="all">
-                        <label for="mode-all"><span class="icon">📦</span> All seasons</label>
-                    </div>
-                    <div class="option">
-                        <input type="radio" name="mode" id="mode-season" value="season">
-                        <label for="mode-season"><span class="icon">📂</span> Specific season</label>
-                    </div>
-                    <div class="option">
-                        <input type="radio" name="mode" id="mode-episodes" value="episodes">
-                        <label for="mode-episodes"><span class="icon">🎯</span> Episode range</label>
-                    </div>
-                    <div class="option">
-                        <input type="radio" name="mode" id="mode-single" value="single">
-                        <label for="mode-single"><span class="icon">🎬</span> Single / Movie</label>
-                    </div>
-                    <div class="option">
-                        <input type="radio" name="mode" id="mode-list" value="list">
-                        <label for="mode-list"><span class="icon">📋</span> List all</label>
-                    </div>
+                <span class="field-label">Paste OTT URL</span>
+                <input type="text" id="url"
+                    placeholder="https://www.hotstar.com/in/shows/... or any supported platform"
+                    autofocus autocomplete="off" spellcheck="false">
+            </div>
+
+            <!-- Mode -->
+            <div class="field">
+                <span class="field-label">Download type</span>
+                <div class="chip-group">
+                    <div class="chip"><input type="radio" name="mode" id="m-all" value="all"><label for="m-all"><span class="chip-icon">📦</span>All seasons</label></div>
+                    <div class="chip"><input type="radio" name="mode" id="m-season" value="season"><label for="m-season"><span class="chip-icon">📂</span>Season</label></div>
+                    <div class="chip"><input type="radio" name="mode" id="m-episodes" value="episodes"><label for="m-episodes"><span class="chip-icon">🎯</span>Episodes</label></div>
+                    <div class="chip"><input type="radio" name="mode" id="m-single" value="single"><label for="m-single"><span class="chip-icon">🎬</span>Movie</label></div>
+                    <div class="chip"><input type="radio" name="mode" id="m-list" value="list"><label for="m-list"><span class="chip-icon">📋</span>List</label></div>
                 </div>
 
-                <div class="conditional" id="cond-season">
+                <div class="cond" id="c-season">
                     <div class="field">
-                        <label>Season number</label>
+                        <span class="field-label">Season number</span>
                         <input type="number" id="season-num" placeholder="e.g. 1" min="1">
                     </div>
                 </div>
 
-                <div class="conditional" id="cond-episodes">
+                <div class="cond" id="c-episodes">
                     <div class="field">
-                        <label>Season number</label>
-                        <input type="number" id="ep-season-num" placeholder="e.g. 2" min="1" style="margin-bottom:12px">
+                        <span class="field-label">Season number</span>
+                        <input type="number" id="ep-season" placeholder="e.g. 2" min="1" style="margin-bottom:12px">
                     </div>
-                    <div class="range-fields">
+                    <div class="range-grid">
                         <div class="field">
-                            <label>From episode</label>
+                            <span class="field-label">From</span>
                             <input type="number" id="ep-from" placeholder="1" min="1">
                         </div>
-                        <span class="range-sep">to</span>
+                        <span class="sep">to</span>
                         <div class="field">
-                            <label>To episode</label>
+                            <span class="field-label">To</span>
                             <input type="number" id="ep-to" placeholder="10" min="1">
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Quality -->
             <div class="field">
-                <label>Quality</label>
-                <div class="quality-options">
-                    <div class="quality-option q-best">
-                        <input type="radio" name="quality" id="q-best" value="best" checked>
-                        <label for="q-best">
-                            <span class="q-label">BEST</span>
-                            <span class="q-sub">Max</span>
-                        </label>
-                    </div>
-                    <div class="quality-option q-4k">
-                        <input type="radio" name="quality" id="q-4k" value="4k">
-                        <label for="q-4k">
-                            <span class="q-label">4K</span>
-                            <span class="q-sub">2160p</span>
-                        </label>
-                    </div>
-                    <div class="quality-option q-1080">
-                        <input type="radio" name="quality" id="q-1080" value="1080p">
-                        <label for="q-1080">
-                            <span class="q-label">FHD</span>
-                            <span class="q-sub">1080p</span>
-                        </label>
-                    </div>
-                    <div class="quality-option q-720">
-                        <input type="radio" name="quality" id="q-720" value="720p">
-                        <label for="q-720">
-                            <span class="q-label">HD</span>
-                            <span class="q-sub">720p</span>
-                        </label>
-                    </div>
-                    <div class="quality-option q-480">
-                        <input type="radio" name="quality" id="q-480" value="480p">
-                        <label for="q-480">
-                            <span class="q-label">SD</span>
-                            <span class="q-sub">480p</span>
-                        </label>
-                    </div>
-                    <div class="quality-option q-360">
-                        <input type="radio" name="quality" id="q-360" value="360p">
-                        <label for="q-360">
-                            <span class="q-label">LOW</span>
-                            <span class="q-sub">360p</span>
-                        </label>
-                    </div>
+                <span class="field-label">Quality</span>
+                <div class="quality-row">
+                    <div class="q-pill q-best"><input type="radio" name="quality" id="q-best" value="best" checked><label for="q-best"><span class="q-main">BEST</span><span class="q-sub">Max</span></label></div>
+                    <div class="q-pill q-4k"><input type="radio" name="quality" id="q-4k" value="4k"><label for="q-4k"><span class="q-main">4K</span><span class="q-sub">2160p</span></label></div>
+                    <div class="q-pill q-1080"><input type="radio" name="quality" id="q-1080" value="1080p"><label for="q-1080"><span class="q-main">FHD</span><span class="q-sub">1080p</span></label></div>
+                    <div class="q-pill q-720"><input type="radio" name="quality" id="q-720" value="720p"><label for="q-720"><span class="q-main">HD</span><span class="q-sub">720p</span></label></div>
+                    <div class="q-pill q-480"><input type="radio" name="quality" id="q-480" value="480p"><label for="q-480"><span class="q-main">SD</span><span class="q-sub">480p</span></label></div>
+                    <div class="q-pill q-360"><input type="radio" name="quality" id="q-360" value="360p"><label for="q-360"><span class="q-main">LOW</span><span class="q-sub">360p</span></label></div>
                 </div>
             </div>
 
+            <!-- Browser -->
             <div class="field">
-                <label>Browser (for cookies)</label>
-                <div class="browser-options">
-                    <div class="browser-option">
-                        <input type="radio" name="browser" id="b-firefox" value="firefox" checked>
-                        <label for="b-firefox" title="Firefox">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 87.419 81.967"><defs><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="80.797" cy="-8515.121" cx="-7907.187" id="ff-b"><stop stop-color="#ffbd4f" offset=".129"/><stop stop-color="#ffac31" offset=".186"/><stop stop-color="#ff9d17" offset=".247"/><stop stop-color="#ff980e" offset=".283"/><stop stop-color="#ff563b" offset=".403"/><stop stop-color="#ff3750" offset=".467"/><stop stop-color="#f5156c" offset=".71"/><stop stop-color="#eb0878" offset=".782"/><stop stop-color="#e50080" offset=".86"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="80.797" cy="-8482.089" cx="-7936.711" id="ff-c"><stop stop-color="#960e18" offset=".3"/><stop stop-opacity=".74" stop-color="#b11927" offset=".351"/><stop stop-opacity=".343" stop-color="#db293d" offset=".435"/><stop stop-opacity=".094" stop-color="#f5334b" offset=".497"/><stop stop-opacity="0" stop-color="#ff3750" offset=".53"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="58.534" cy="-8533.457" cx="-7926.97" id="ff-d"><stop stop-color="#fff44f" offset=".132"/><stop stop-color="#ffdc3e" offset=".252"/><stop stop-color="#ff9d12" offset=".506"/><stop stop-color="#ff980e" offset=".526"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="38.471" cy="-8460.984" cx="-7945.648" id="ff-e"><stop stop-color="#3a8ee6" offset=".353"/><stop stop-color="#5c79f0" offset=".472"/><stop stop-color="#9059ff" offset=".669"/><stop stop-color="#c139e6" offset="1"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="118.081" cy="-8535.981" cx="-7915.977" id="ff-h"><stop stop-color="#fff44f" offset=".113"/><stop stop-color="#ff980e" offset=".456"/><stop stop-color="#ff5634" offset=".622"/><stop stop-color="#ff3647" offset=".716"/><stop stop-color="#e31587" offset=".904"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="matrix(.105 .995 -.653 .069 -4680.304 8470.187)" r="86.499" cy="-8522.859" cx="-7927.165" id="ff-i"><stop stop-color="#fff44f" offset="0"/><stop stop-color="#ffe847" offset=".06"/><stop stop-color="#ffc830" offset=".168"/><stop stop-color="#ff980e" offset=".304"/><stop stop-color="#ff8b16" offset=".356"/><stop stop-color="#ff672a" offset=".455"/><stop stop-color="#ff3647" offset=".57"/><stop stop-color="#e31587" offset=".737"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="73.72" cy="-8508.176" cx="-7938.383" id="ff-j"><stop stop-color="#fff44f" offset=".137"/><stop stop-color="#ff980e" offset=".48"/><stop stop-color="#ff5634" offset=".592"/><stop stop-color="#ff3647" offset=".655"/><stop stop-color="#e31587" offset=".904"/></radialGradient><radialGradient gradientUnits="userSpaceOnUse" gradientTransform="translate(7978.7 8523.996)" r="80.686" cy="-8503.861" cx="-7918.923" id="ff-k"><stop stop-color="#fff44f" offset=".094"/><stop stop-color="#ffe141" offset=".231"/><stop stop-color="#ffaf1e" offset=".509"/><stop stop-color="#ff980e" offset=".626"/></radialGradient><linearGradient gradientTransform="translate(3.7 -.004)" gradientUnits="userSpaceOnUse" y2="74.468" x2="6.447" y1="12.393" x1="70.786" id="ff-a"><stop stop-color="#fff44f" offset=".048"/><stop stop-color="#ffe847" offset=".111"/><stop stop-color="#ffc830" offset=".225"/><stop stop-color="#ff980e" offset=".368"/><stop stop-color="#ff8b16" offset=".401"/><stop stop-color="#ff672a" offset=".462"/><stop stop-color="#ff3647" offset=".534"/><stop stop-color="#e31587" offset=".705"/></linearGradient></defs><path d="M79.616 26.827c-1.684-4.052-5.1-8.427-7.775-9.81a40.266 40.266 0 013.925 11.764l.007.065C71.391 17.92 63.96 13.516 57.891 3.924a47.099 47.099 0 01-.913-1.484 12.24 12.24 0 01-.427-.8 7.053 7.053 0 01-.578-1.535.1.1 0 00-.088-.1.138.138 0 00-.073 0c-.005 0-.013.009-.019.01l-.028.016.015-.026c-9.735 5.7-13.038 16.252-13.342 21.53a19.387 19.387 0 00-10.666 4.11 11.587 11.587 0 00-1-.757 17.968 17.968 0 01-.109-9.473 28.705 28.705 0 00-9.329 7.21h-.018c-1.536-1.947-1.428-8.367-1.34-9.708a6.928 6.928 0 00-1.294.687 28.225 28.225 0 00-3.788 3.245 33.845 33.845 0 00-3.623 4.347v.006-.007a32.733 32.733 0 00-5.2 11.743l-.052.256a61.89 61.89 0 00-.381 2.42c0 .029-.006.056-.009.085A36.937 36.937 0 005 41.042v.2a38.759 38.759 0 0076.954 6.554c.065-.5.118-.995.176-1.5a39.857 39.857 0 00-2.514-19.47z" fill="url(#ff-a)"/><path d="M79.616 26.827c-1.684-4.052-5.1-8.427-7.775-9.81a40.266 40.266 0 013.925 11.764v.037l.007.04a35.1 35.1 0 01-1.206 26.159c-4.442 9.53-15.194 19.3-32.024 18.825-18.185-.515-34.2-14.01-37.194-31.683-.545-2.787 0-4.2.274-6.465A28.876 28.876 0 005 41.042v.2a38.759 38.759 0 0076.954 6.554c.065-.5.118-.995.176-1.5a39.857 39.857 0 00-2.514-19.47z" fill="url(#ff-b)"/><path d="M79.616 26.827c-1.684-4.052-5.1-8.427-7.775-9.81a40.266 40.266 0 013.925 11.764v.037l.007.04a35.1 35.1 0 01-1.206 26.159c-4.442 9.53-15.194 19.3-32.024 18.825-18.185-.515-34.2-14.01-37.194-31.683-.545-2.787 0-4.2.274-6.465A28.876 28.876 0 005 41.042v.2a38.759 38.759 0 0076.954 6.554c.065-.5.118-.995.176-1.5a39.857 39.857 0 00-2.514-19.47z" fill="url(#ff-c)"/><path d="M60.782 31.383c.084.059.162.118.241.177a21.1 21.1 0 00-3.6-4.695C45.377 14.817 54.266.742 55.765.027l.015-.022c-9.735 5.7-13.038 16.252-13.342 21.53.452-.031.9-.07 1.362-.07a19.56 19.56 0 0116.982 9.918z" fill="url(#ff-d)"/><path d="M43.825 33.789c-.064.964-3.47 4.289-4.661 4.289-11.021 0-12.81 6.667-12.81 6.667.488 5.614 4.4 10.238 9.129 12.684.216.112.435.213.654.312q.569.252 1.138.466a17.235 17.235 0 005.043.973c19.317.906 23.059-23.1 9.119-30.066a13.38 13.38 0 019.345 2.269A19.56 19.56 0 0043.8 21.466c-.46 0-.91.038-1.362.069a19.387 19.387 0 00-10.666 4.11c.591.5 1.258 1.169 2.663 2.554 2.63 2.59 9.375 5.275 9.39 5.59z" fill="url(#ff-e)"/><path d="M5.354 42.159c2.991 17.674 19.009 31.168 37.194 31.683 16.83.476 27.582-9.294 32.024-18.825a35.1 35.1 0 001.206-26.158v-.037c0-.03-.006-.046 0-.037l.007.065c1.375 8.977-3.191 17.674-10.329 23.555l-.022.05c-13.908 11.327-27.218 6.834-29.912 5q-.282-.135-.564-.281c-8.109-3.876-11.459-11.264-10.741-17.6a9.953 9.953 0 01-9.181-5.775 14.618 14.618 0 0114.249-.572 19.3 19.3 0 0014.552.572c-.015-.315-6.76-3-9.39-5.59-1.405-1.385-2.072-2.052-2.663-2.553a11.587 11.587 0 00-1-.758c-.23-.157-.489-.327-.8-.531-2.827-1.838-8.449-1.737-8.635-1.732h-.018c-1.536-1.947-1.428-8.367-1.34-9.708a6.928 6.928 0 00-1.294.687 28.225 28.225 0 00-3.788 3.245 33.845 33.845 0 00-3.638 4.337v.006-.007a32.733 32.733 0 00-5.2 11.743c-.019.079-1.396 6.099-.717 9.22z" fill="url(#ff-h)"/><path d="M57.425 26.865a21.1 21.1 0 013.6 4.7c.213.16.412.32.581.476 8.787 8.1 4.183 19.55 3.84 20.365 7.138-5.881 11.7-14.578 10.329-23.555C71.391 17.92 63.96 13.516 57.891 3.924a47.099 47.099 0 01-.913-1.484 12.24 12.24 0 01-.427-.8 7.053 7.053 0 01-.578-1.535.1.1 0 00-.088-.1.138.138 0 00-.073 0c-.005 0-.013.009-.019.01l-.028.016c-1.499.71-10.388 14.786 1.66 26.834z" fill="url(#ff-i)"/><path d="M61.6 32.036a8.083 8.083 0 00-.581-.476c-.079-.06-.157-.118-.241-.177a13.38 13.38 0 00-9.345-2.27c13.94 6.97 10.2 30.973-9.119 30.067a17.235 17.235 0 01-5.043-.973q-.569-.213-1.138-.466c-.219-.1-.438-.2-.654-.312l.027.017c2.694 1.839 16 6.332 29.912-5l.022-.05c.347-.81 4.951-12.263-3.84-20.36z" fill="url(#ff-j)"/><path d="M26.354 44.745s1.789-6.667 12.81-6.667c1.191 0 4.6-3.325 4.661-4.29a19.3 19.3 0 01-14.552-.571 14.618 14.618 0 00-14.249.572 9.953 9.953 0 009.181 5.775c-.718 6.337 2.632 13.725 10.741 17.6.181.087.351.18.537.264-4.733-2.445-8.641-7.07-9.129-12.683z" fill="url(#ff-k)"/></svg>
-                        </label>
-                    </div>
-                    <div class="browser-option">
-                        <input type="radio" name="browser" id="b-chrome" value="chrome">
-                        <label for="b-chrome" title="Chrome">
-                            <img src="https://img.icons8.com/?size=100&id=63785&format=png&color=000000" alt="Chrome" width="22" height="22">
-                        </label>
-                    </div>
-                    <div class="browser-option">
-                        <input type="radio" name="browser" id="b-edge" value="edge">
-                        <label for="b-edge" title="Edge">
-                            <img src="https://img.icons8.com/?size=100&id=-5h34CbaUb09&format=png&color=000000" alt="Edge" width="22" height="22">
-                        </label>
-                    </div>
-                    <div class="browser-option">
-                        <input type="radio" name="browser" id="b-brave" value="brave">
-                        <label for="b-brave" title="Brave">
-                            <img src="https://img.icons8.com/?size=100&id=ZAPJV5FAO4PW&format=png&color=000000" alt="Brave" width="22" height="22">
-                        </label>
-                    </div>
-                    <div class="browser-option">
-                        <input type="radio" name="browser" id="b-opera" value="opera">
-                        <label for="b-opera" title="Opera">
-                            <img src="https://img.icons8.com/?size=100&id=63646&format=png&color=000000" alt="Opera" width="22" height="22">
-                        </label>
-                    </div>
-                    <div class="browser-option">
-                        <input type="radio" name="browser" id="b-safari" value="safari">
-                        <label for="b-safari" title="Safari">
-                            <img src="https://img.icons8.com/?size=100&id=63801&format=png&color=000000" alt="Safari" width="22" height="22">
-                        </label>
-                    </div>
+                <span class="field-label">Browser (for cookies)</span>
+                <div class="browser-row">
+                    <div class="b-opt"><input type="radio" name="browser" id="b-firefox" value="firefox" checked><label for="b-firefox" title="Firefox"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 87.42 81.97"><defs><linearGradient id="fa" x1="70.79" y1="12.39" x2="6.45" y2="74.47" gradientTransform="translate(3.7 0)" gradientUnits="userSpaceOnUse"><stop offset=".05" stop-color="#fff44f"/><stop offset=".37" stop-color="#ff980e"/><stop offset=".53" stop-color="#ff3647"/><stop offset=".7" stop-color="#e31587"/></linearGradient></defs><path d="M79.6 26.8c-1.7-4-5.1-8.4-7.8-9.8a40 40 0 0 1 3.9 11.8C71.4 17.9 64 13.5 57.9 3.9l-.9-1.5-.4-.8a7 7 0 0 1-.6-1.5.1.1 0 0 0-.1-.1h-.1c-9.7 5.7-13 16.3-13.3 21.5a19.4 19.4 0 0 0-10.7 4.1 12 12 0 0 0-1-.7 18 18 0 0 1-.1-9.5 28.7 28.7 0 0 0-9.3 7.2c-1.5-1.9-1.4-8.4-1.3-9.7a7 7 0 0 0-1.3.7 28.2 28.2 0 0 0-3.8 3.2 33.8 33.8 0 0 0-3.6 4.4 32.7 32.7 0 0 0-5.2 11.7c0 .1-.3 1.7-.4 2.5v.1A36.9 36.9 0 0 0 5 41v.2a38.8 38.8 0 0 0 77 6.6l.2-1.5a39.9 39.9 0 0 0-2.5-19.5z" fill="url(#fa)"/></svg></label></div>
+                    <div class="b-opt"><input type="radio" name="browser" id="b-chrome" value="chrome"><label for="b-chrome" title="Chrome"><img src="https://img.icons8.com/?size=100&id=63785&format=png&color=000000" alt="Chrome" width="22" height="22"></label></div>
+                    <div class="b-opt"><input type="radio" name="browser" id="b-edge" value="edge"><label for="b-edge" title="Edge"><img src="https://img.icons8.com/?size=100&id=-5h34CbaUb09&format=png&color=000000" alt="Edge" width="22" height="22"></label></div>
+                    <div class="b-opt"><input type="radio" name="browser" id="b-brave" value="brave"><label for="b-brave" title="Brave"><img src="https://img.icons8.com/?size=100&id=ZAPJV5FAO4PW&format=png&color=000000" alt="Brave" width="22" height="22"></label></div>
+                    <div class="b-opt"><input type="radio" name="browser" id="b-opera" value="opera"><label for="b-opera" title="Opera"><img src="https://img.icons8.com/?size=100&id=63646&format=png&color=000000" alt="Opera" width="22" height="22"></label></div>
+                    <div class="b-opt"><input type="radio" name="browser" id="b-safari" value="safari"><label for="b-safari" title="Safari"><img src="https://img.icons8.com/?size=100&id=63801&format=png&color=000000" alt="Safari" width="22" height="22"></label></div>
                 </div>
             </div>
 
+            <!-- Toggles -->
             <div class="toggle-row" onclick="document.getElementById('custom-output').click()">
                 <input type="checkbox" id="custom-output" onclick="event.stopPropagation()">
                 <label for="custom-output">Custom output folder</label>
             </div>
 
-            <div class="conditional output-field" id="cond-output">
-                <div class="field" style="margin-top:10px">
+            <div class="cond" id="c-output" style="margin-top:8px">
+                <div class="field">
                     <input type="text" id="output-path" placeholder="D:\My Videos\OttBox">
                 </div>
             </div>
 
-            <div class="toggle-row debug-toggle" onclick="document.getElementById('debug-flag').click()">
+            <div class="toggle-row" onclick="document.getElementById('debug-flag').click()">
                 <input type="checkbox" id="debug-flag" onclick="event.stopPropagation()">
                 <label for="debug-flag">Enable debug output</label>
             </div>
 
+            <!-- Command output -->
             <div class="output-section">
-                <div class="field">
-                    <label>Generated Command</label>
-                    <div class="command-box" id="command-output">
-                        <span class="placeholder">Enter a URL above to generate the command</span>
-                        <button class="copy-btn" id="copy-btn" style="display:none">Copy</button>
-                    </div>
+                <span class="field-label">Generated command</span>
+                <div class="cmd-box" id="cmd-output">
+                    <span class="ph">Enter a URL above to generate the command</span>
+                    <button class="copy-btn" id="copy-btn" style="display:none">Copy</button>
                 </div>
             </div>
+        </div>
 
+        <div class="footer">
+            Built with <a href="https://github.com/yt-dlp/yt-dlp" target="_blank">yt-dlp</a> &amp; <a href="https://ffmpeg.org" target="_blank">ffmpeg</a><br>
+            <a href="https://github.com/mathinraj/OttBox-Your-multi-platform-OTT-downloader" target="_blank">View on GitHub</a>
         </div>
     </div>
 
     <script>
-        const urlInput = document.getElementById('url');
-        const urlBadge = document.getElementById('url-badge');
-        const modeRadios = document.querySelectorAll('input[name="mode"]');
-        const qualityRadios = document.querySelectorAll('input[name="quality"]');
-        const browserRadios = document.querySelectorAll('input[name="browser"]');
-        const seasonNum = document.getElementById('season-num');
-        const epSeasonNum = document.getElementById('ep-season-num');
-        const epFrom = document.getElementById('ep-from');
-        const epTo = document.getElementById('ep-to');
-        const customOutput = document.getElementById('custom-output');
-        const debugFlag = document.getElementById('debug-flag');
-        const outputPath = document.getElementById('output-path');
-        const commandOutput = document.getElementById('command-output');
-        const copyBtn = document.getElementById('copy-btn');
+        const PLATFORMS = {
+            hotstar: { name: 'JioHotstar', icon: '🟠', domains: ['hotstar.com'], needsCookies: true,
+                seriesPatterns: ['/shows/', '/tv/'], moviePatterns: ['/movies/', '/movie/'] },
+            zee5: { name: 'Zee5', icon: '🟣', domains: ['zee5.com'], needsCookies: true,
+                seriesPatterns: ['/tvshows/', '/tv-shows/', '/web-series/', '/kids/'], moviePatterns: ['/movies/'] },
+            sonyliv: { name: 'SonyLIV', icon: '🔵', domains: ['sonyliv.com'], needsCookies: true,
+                seriesPatterns: ['/shows/', '/show/'], moviePatterns: ['/movies/', '/movie/'] },
+            mxplayer: { name: 'MX Player', icon: '🔴', domains: ['mxplayer.in'], needsCookies: false,
+                seriesPatterns: ['/show/'], moviePatterns: ['/movie/'] },
+            amazonminitv: { name: 'Amazon MiniTV', icon: '🟡', domains: ['amazon.in/minitv', 'amazon.in'], needsCookies: false,
+                seriesPatterns: ['/minitv/tp/'], moviePatterns: ['/minitv/tp/'],
+                match: u => u.includes('amazon.in/minitv') || u.includes('amazon.in/gp/video') },
+            shemaroome: { name: 'ShemarooMe', icon: '🟤', domains: ['shemaroome.com'], needsCookies: true,
+                seriesPatterns: ['/shows/', '/show/', '/tv-shows/'], moviePatterns: ['/movies/', '/movie/'] },
+        };
 
-        const condSeason = document.getElementById('cond-season');
-        const condEpisodes = document.getElementById('cond-episodes');
-        const condOutput = document.getElementById('cond-output');
+        const $ = id => document.getElementById(id);
+        const $$ = sel => document.querySelectorAll(sel);
+
+        const els = {
+            url: $('url'),
+            detectedPlat: $('detected-plat'),
+            dpIcon: $('dp-icon'),
+            dpLabel: $('dp-label'),
+            dpTag: $('dp-tag'),
+            seasonNum: $('season-num'),
+            epSeason: $('ep-season'),
+            epFrom: $('ep-from'),
+            epTo: $('ep-to'),
+            customOutput: $('custom-output'),
+            debugFlag: $('debug-flag'),
+            outputPath: $('output-path'),
+            cmdOutput: $('cmd-output'),
+            copyBtn: $('copy-btn'),
+            cSeason: $('c-season'),
+            cEpisodes: $('c-episodes'),
+            cOutput: $('c-output'),
+        };
+
+        function detectPlatform(url) {
+            const lower = url.toLowerCase();
+            for (const [key, plat] of Object.entries(PLATFORMS)) {
+                if (plat.match && plat.match(lower)) return key;
+                for (const d of plat.domains) {
+                    if (lower.includes(d)) return key;
+                }
+            }
+            return null;
+        }
+
+        function isSeriesUrl(url, key) {
+            const lower = url.toLowerCase();
+            const plat = PLATFORMS[key];
+            return plat?.seriesPatterns?.some(p => lower.includes(p)) || false;
+        }
+
+        function isMovieUrl(url, key) {
+            const lower = url.toLowerCase();
+            const plat = PLATFORMS[key];
+            return plat?.moviePatterns?.some(p => lower.includes(p)) || false;
+        }
 
         function getMode() {
             return document.querySelector('input[name="mode"]:checked')?.value || 'all';
         }
 
         function setMode(mode) {
-            const radio = document.getElementById(`mode-${mode}`);
-            if (radio) radio.checked = true;
-            updateConditionals();
+            const r = $(`m-${mode}`);
+            if (r) r.checked = true;
+            updateConds();
         }
 
         function trimUrl(url) {
-            // Remove trailing /watch or /watch/ from the URL
             return url.replace(/\/watch\/?(\?.*)?$/, '');
         }
 
-        function detectUrlType(url) {
-            const lower = url.toLowerCase();
-            if (lower.includes('/movies/') || lower.includes('/movie/')) {
-                urlBadge.textContent = 'Movie';
-                urlBadge.className = 'url-badge movie';
-                setMode('single');
-            } else if (lower.includes('/shows/') || lower.includes('/show/') || lower.includes('/tv/')) {
-                urlBadge.textContent = 'Series';
-                urlBadge.className = 'url-badge show';
-                if (getMode() === 'single') {
-                    setMode('all');
-                }
-            } else {
-                urlBadge.className = 'url-badge';
-            }
-        }
-
-        function updateConditionals() {
-            const mode = getMode();
-            condSeason.classList.toggle('visible', mode === 'season');
-            condEpisodes.classList.toggle('visible', mode === 'episodes');
-        }
-
-        function buildCommand() {
-            let url = urlInput.value.trim();
-            if (!url) {
-                commandOutput.innerHTML = '<span class="placeholder">Enter a URL above to generate the command</span>';
-                copyBtn.style.display = 'none';
+        function showPlatform(url) {
+            const key = detectPlatform(url);
+            if (!key) {
+                els.detectedPlat.classList.remove('visible');
                 return;
             }
 
-            // Trim /watch from URL
-            url = trimUrl(url);
+            const plat = PLATFORMS[key];
+            els.dpIcon.textContent = plat.icon;
+            els.dpLabel.textContent = plat.name + ' detected';
 
+            if (plat.needsCookies) {
+                els.detectedPlat.className = 'detected-platform visible login-needed';
+                els.dpTag.textContent = 'Login required';
+            } else {
+                els.detectedPlat.className = 'detected-platform visible free-platform';
+                els.dpTag.textContent = 'Free';
+            }
+
+            if (isMovieUrl(url, key)) {
+                setMode('single');
+            } else if (isSeriesUrl(url, key)) {
+                if (getMode() === 'single') setMode('all');
+            }
+        }
+
+        function updateConds() {
+            const mode = getMode();
+            els.cSeason.classList.toggle('vis', mode === 'season');
+            els.cEpisodes.classList.toggle('vis', mode === 'episodes');
+        }
+
+        function buildCommand() {
+            let url = els.url.value.trim();
+            if (!url) {
+                els.cmdOutput.innerHTML = '<span class="ph">Enter a URL above to generate the command</span>';
+                els.copyBtn.style.display = 'none';
+                return;
+            }
+
+            url = trimUrl(url);
             const mode = getMode();
             let cmd = `python hotstar_dl.py "${url}"`;
 
             if (mode === 'season') {
-                const s = seasonNum.value.trim();
+                const s = els.seasonNum.value.trim();
                 cmd += ` --season ${s || '1'}`;
             } else if (mode === 'episodes') {
-                const s = epSeasonNum.value.trim();
-                const from = epFrom.value.trim();
-                const to = epTo.value.trim();
+                const s = els.epSeason.value.trim();
+                const from = els.epFrom.value.trim();
+                const to = els.epTo.value.trim();
                 cmd += ` --season ${s || '1'}`;
-                if (from && to) {
-                    cmd += ` --episodes ${from}-${to}`;
-                } else if (from) {
-                    cmd += ` --episodes ${from}`;
-                }
+                if (from && to) cmd += ` --episodes ${from}-${to}`;
+                else if (from) cmd += ` --episodes ${from}`;
             } else if (mode === 'all') {
-                cmd += ` --all`;
+                cmd += ' --all';
             } else if (mode === 'list') {
-                cmd += ` --list`;
+                cmd += ' --list';
             }
 
-            if (customOutput.checked) {
-                const out = outputPath.value.trim();
+            if (els.customOutput.checked) {
+                const out = els.outputPath.value.trim();
                 if (out) cmd += ` --output "${out}"`;
             }
 
             const quality = document.querySelector('input[name="quality"]:checked')?.value || 'best';
-            if (quality !== 'best') {
-                cmd += ` --quality ${quality}`;
-            }
+            if (quality !== 'best') cmd += ` --quality ${quality}`;
 
             const browser = document.querySelector('input[name="browser"]:checked')?.value || 'firefox';
-            if (browser !== 'firefox') {
-                cmd += ` --browser ${browser}`;
-            }
+            if (browser !== 'firefox') cmd += ` --browser ${browser}`;
 
-            if (debugFlag.checked) {
-                cmd += ` --debug`;
-            }
+            if (els.debugFlag.checked) cmd += ' --debug';
 
-            commandOutput.textContent = cmd;
-            commandOutput.appendChild(copyBtn);
-            copyBtn.style.display = 'block';
+            els.cmdOutput.textContent = cmd;
+            els.cmdOutput.appendChild(els.copyBtn);
+            els.copyBtn.style.display = 'block';
         }
 
-        modeRadios.forEach(r => {
-            r.addEventListener('change', () => {
-                updateConditionals();
-                buildCommand();
-            });
-        });
+        // Events
+        $$('input[name="mode"]').forEach(r => r.addEventListener('change', () => { updateConds(); buildCommand(); }));
+        $$('input[name="quality"]').forEach(r => r.addEventListener('change', buildCommand));
+        $$('input[name="browser"]').forEach(r => r.addEventListener('change', buildCommand));
 
-        qualityRadios.forEach(r => {
-            r.addEventListener('change', buildCommand);
-        });
-
-        browserRadios.forEach(r => {
-            r.addEventListener('change', buildCommand);
-        });
-
-        customOutput.addEventListener('change', () => {
-            condOutput.classList.toggle('visible', customOutput.checked);
+        els.customOutput.addEventListener('change', () => {
+            els.cOutput.classList.toggle('vis', els.customOutput.checked);
             buildCommand();
         });
 
-        debugFlag.addEventListener('change', buildCommand);
+        els.debugFlag.addEventListener('change', buildCommand);
 
-        urlInput.addEventListener('input', () => {
-            detectUrlType(urlInput.value);
-            buildCommand();
-        });
+        els.url.addEventListener('input', () => { showPlatform(els.url.value); buildCommand(); });
+        els.url.addEventListener('paste', () => setTimeout(() => { showPlatform(els.url.value); buildCommand(); }, 0));
 
-        // Also handle paste events to immediately process the URL
-        urlInput.addEventListener('paste', (e) => {
-            setTimeout(() => {
-                detectUrlType(urlInput.value);
-                buildCommand();
-            }, 0);
-        });
+        [els.seasonNum, els.epSeason, els.epFrom, els.epTo, els.outputPath].forEach(
+            el => el.addEventListener('input', buildCommand)
+        );
 
-        [seasonNum, epSeasonNum, epFrom, epTo, outputPath].forEach(el => {
-            el.addEventListener('input', buildCommand);
-        });
-
-        copyBtn.addEventListener('click', () => {
-            const clone = commandOutput.cloneNode(true);
+        els.copyBtn.addEventListener('click', () => {
+            const clone = els.cmdOutput.cloneNode(true);
             const btn = clone.querySelector('.copy-btn');
             if (btn) btn.remove();
-            const text = clone.textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                copyBtn.textContent = 'Copied!';
-                copyBtn.classList.add('copied');
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy';
-                    copyBtn.classList.remove('copied');
-                }, 1500);
+            navigator.clipboard.writeText(clone.textContent).then(() => {
+                els.copyBtn.textContent = 'Copied!';
+                els.copyBtn.classList.add('copied');
+                setTimeout(() => { els.copyBtn.textContent = 'Copy'; els.copyBtn.classList.remove('copied'); }, 1500);
             });
         });
 
         setMode('all');
-        updateConditionals();
+        updateConds();
     </script>
 </body>
 </html>
